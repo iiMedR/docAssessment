@@ -1,6 +1,6 @@
 # Draftspace
 
-A collaborative document editor in development. This milestone provides the database, demo fixtures, tests and a placeholder home page. Editing, sharing, sign-in and access checks are future work.
+A collaborative document editor in development. The backend supports demo sessions, documents, text imports and sharing. The home page remains a placeholder.
 
 ## Local setup
 
@@ -8,7 +8,8 @@ Use Node.js 24, npm 11 and Docker with Compose. Run these commands from the repo
 
 1. Run `npm ci`.
 2. Copy `.env.example` to `.env` (PowerShell users can run `Copy-Item .env.example .env`). Replace both occurrences of `replace_with_random_hex` with the same random value. Generate one with `node -p "require('crypto').randomBytes(24).toString('hex')"`. Keep the file private.
-3. Run the following commands in order.
+3. Set SESSION_SECRET in .env to an independent random value. Generate it with `node -p "require('crypto').randomBytes(32).toString('hex')"`. Use a separate secret per deployment and keep it server-side.
+4. Run the following commands in order.
 
 ```sh
 docker compose up -d --wait
@@ -20,7 +21,27 @@ npm run dev
 
 Open [localhost on port 3000](http://localhost:3000). PostgreSQL listens on loopback port 55432. Stop it with `docker compose down`. The named volume retains data and the original password between starts.
 
-Seeding upserts Maya Chen, Leo Rivera and Sam Patel at `maya@example.test`, `leo@example.test` and `sam@example.test`. These are fixtures for future demonstration authentication only. Account selection will provide no production identity assurance.
+Seeding upserts Maya Chen, Leo Rivera and Sam Patel at `maya@example.test`, `leo@example.test` and `sam@example.test`. **Demonstration authentication only.** Anyone can select any seeded account. Use disposable data and keep the demo isolated from production.
+
+## HTTP API
+
+Use JSON for writes except imports. Retain the response cookie across requests. All document routes require a session.
+
+| Method and path | Behavior |
+| --- | --- |
+| GET /api/demo-users | Public demo names and emails |
+| POST /api/session | Select or switch using `{"email":"maya@example.test"}` |
+| GET or DELETE /api/session | Current user or sign out |
+| GET /api/documents | Accessible summaries with OWNER, EDITOR or VIEWER access |
+| POST /api/documents | Empty document, optional `{"title":"Notes"}` |
+| POST /api/documents/import | Multipart field `file`, one UTF-8 .txt up to 1 MiB and 25,000 lines |
+| GET /api/documents/:id | Read document including Tiptap JSON |
+| PATCH /api/documents/:id | Owner or editor updates title, content or both |
+| GET /api/documents/:id/recipients | Owner discovers other seeded accounts |
+| GET or POST /api/documents/:id/shares | Owner lists grants or creates one with `{"userId":"recipient-uuid","role":"VIEWER"}` |
+| PATCH or DELETE /api/documents/:id/shares/:userId | Owner changes role with `{"role":"EDITOR"}` or revokes access |
+
+Titles must contain 1–200 characters after trimming. JSON requests are limited to 4,000,000 bytes. Imports use the filename stem as the title and limit generated JSON to 3,900,000 bytes. Each line becomes a paragraph. A successful create returns 201. Errors use `{"error":"message"}` with 400 for invalid data, 401 for missing or invalid sessions, 403 for insufficient permissions, 404 for missing or inaccessible records, 409 for duplicate grants, 413 for oversized inputs and 415 for unsupported formats.
 
 After changing the schema, run `npm run db:migrate -- --name describe_change` on the development database and `npm run db:generate`. Commit the migration with the schema.
 
@@ -35,7 +56,7 @@ npm run build
 npm start
 ```
 
-Playwright starts its own development server on port 3100. Stop other Next.js development processes for this project first. The build generates the Prisma client and compiles Next.js.
+Playwright starts its own development server on port 3100. Use the seeded local database and the same .env for the server and tests. Tests delete their own documents after each case. Stop other Next.js development processes for this project first. The build generates the Prisma client and compiles Next.js.
 
 ## Vercel and hosted PostgreSQL
 

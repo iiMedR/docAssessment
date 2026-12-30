@@ -20,3 +20,18 @@ Sandbox network and filesystem restrictions affected npm, Docker, the initial mi
 | npm run typecheck and npm run build | Passed after retrying the build outside the sandbox |
 
 No hosted deployment was attempted. Future work should test server-side access decisions using separate demo identities.
+
+## Backend milestone
+
+Codex read the foundation, AGENTS.md and local Next.js route and cookie guides. After checking Git-visible files against local credentials and common credential patterns, it created foundation checkpoint d48b070 and configured origin without pushing.
+
+Codex implemented session, document, import and grant routes and exercised them with Playwright against the local Next.js server and seeded Docker PostgreSQL. Tests checked saved content and grants directly with Prisma and removed test documents. The first run exposed a Prisma module incompatibility with Playwright. Regenerating the client in CommonJS mode fixed loading. A bodyless POST then returned 415 because the server supplied an empty stream. Checking the byte count fixed it. A browser-origin test returned 403 because the internal Next.js URL differed from the incoming host. The handler now compares the origin to the request host and protocol. The suite checks valid and cross-origin writes.
+
+Final checks passed on the local development database.
+
+- npm run db:generate and npm run db:seed succeeded.
+- npm test passed three tests, including the existing demo fixture test.
+- npm run test:e2e passed five tests including the original Chromium smoke test. The API cases cover cookie tampering, account switching, owner changes, role transitions, denied requests, revocation and file validation.
+- npm run typecheck and npm run build passed. Next.js emitted eight dynamic API paths.
+
+No hosted database or deployment was tested.
