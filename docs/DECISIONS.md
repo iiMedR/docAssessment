@@ -21,3 +21,6 @@
 - Retain the existing public iiMedR/docAssessment repository and main branch. Use ordinary fast-forward pushes. Keep provider state, local credentials and environment files out of version control. Only the placeholder .env.example belongs in the repository.
 - Keep cloud provisioning separate from application startup. Require a verified free Neon organization and Vercel Hobby scope before creating resources. The intended setup uses a direct Neon connection for migration and seed operations, a pooled connection at runtime and an independent production session secret.
 - Check reviewer access with an unauthenticated HTTP client that rejects redirects before testing the demo login. The smoke script keeps cookies in memory and prints only request paths, status codes and check summaries.
+
+- Use https://draftspace-mu.vercel.app as the reviewer URL. This production alias passed anonymous access checks. The team-specific alias redirected, so there was no need to weaken preview protection.
+- The dedicated Neon Free project runs PostgreSQL 17 in aws-us-east-1. The Vercel Hobby project uses only the pooled DATABASE_URL and a separate randomly generated SESSION_SECRET in production. Both are sensitive. The direct URL stayed in the migration process environment. Deployment exclusions cover local environment files, provider state and generated output.
