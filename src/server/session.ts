@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { demoUsers } from "../../prisma/users";
 import { db } from "./db";
 import { check } from "./http";
@@ -40,5 +40,8 @@ export async function currentUser() {
     "Sign in required", 401);
   const user = await db.user.findFirst({ where: { id: match[1], ...seeded } });
   check(user, "Sign in required", 401);
+  // A stale tab may veto an operation, but can never select the actor.
+  const expected = (await headers()).get("x-draftspace-account");
+  check(!expected || expected === user.email, "Demo account changed", 401);
   return user;
 }

@@ -33,6 +33,8 @@ test("demo session rejects forged identity, switches and signs out", async ({ re
   expect(cookie.httpOnly).toBe(true);
   const sam = await login(request, "sam");
   expect(await (await request.get(session)).json()).toEqual(sam);
+  expect((await request.get(docs, { headers: { "x-draftspace-account": maya.email } })).status()).toBe(401);
+  expect(await (await request.get(session)).json()).toEqual(sam);
   const forged = cookie.value.replace(maya.id, sam.id);
   expect((await request.get(docs, { headers: { cookie: "draftspace=" + forged } })).status()).toBe(401);
   expect((await request.delete(session)).status()).toBe(200);
@@ -53,8 +55,10 @@ test("owner creates, edits and reopens rich text", async ({ request }) => {
   const content = { type: "doc", content: [{ type: "heading", attrs: { level: 2 },
     content: [{ type: "text", text: "Hello", marks: [{ type: "bold" }] }] }] };
   expect((await request.patch(url, { data: { title: " Draft ", content } })).status()).toBe(200);
-  expect(await (await request.get(url)).json()).toMatchObject({ title: "Draft", content });
-  expect(await (await request.get(docs)).json()).toContainEqual(expect.objectContaining({ id: doc.id, access: "OWNER" }));
+  expect(await (await request.get(url)).json()).toMatchObject({ title: "Draft", content, access: "OWNER" });
+  expect(await (await request.get(docs)).json()).toContainEqual(expect.objectContaining({
+    id: doc.id, access: "OWNER", owner: { name: owner.name },
+  }));
   expect((await db.document.findUniqueOrThrow({ where: { id: doc.id } })).content).toEqual(content);
 });
 

@@ -11,21 +11,34 @@ export function create(ownerId: string, input: Record<string, unknown>) {
   } });
 }
 
-const summary = { id: true, ownerId: true, title: true, updatedAt: true } as const;
+const summary = {
+  id: true, ownerId: true, title: true, updatedAt: true,
+  owner: { select: { name: true } },
+} as const;
+
+function withAccess<T extends { ownerId: string; shares: { role: "EDITOR" | "VIEWER" }[] }>(
+  { shares, ...doc }: T, userId: string,
+) {
+  const access = doc.ownerId === userId ? "OWNER" : shares[0]?.role;
+  return access ? { ...doc, access } : null;
+}
 
 export async function list(userId: string) {
   const docs = await db.document.findMany({
     where: accessible(userId), orderBy: { updatedAt: "desc" },
     select: { ...summary, shares: { where: { userId }, select: { role: true } } },
   });
-  return docs.flatMap(({ shares, ...doc }) => {
-    const access = doc.ownerId === userId ? "OWNER" : shares[0]?.role;
-    return access ? [{ ...doc, access }] : [];
-  });
+  return docs.map(doc => withAccess(doc, userId)).filter(Boolean);
 }
 
-export function read(userId: string, id: string) {
-  return db.document.findFirstOrThrow({ where: { id: uuid(id), ...accessible(userId) } });
+export async function read(userId: string, id: string) {
+  const doc = await db.document.findFirstOrThrow({
+    where: { id: uuid(id), ...accessible(userId) },
+    include: { shares: { where: { userId }, select: { role: true } } },
+  });
+  const result = withAccess(doc, userId);
+  check(result, "Not found", 404);
+  return result;
 }
 
 export async function update(userId: string, id: string, input: Record<string, unknown>) {

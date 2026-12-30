@@ -1,3 +1,5 @@
+import "@fontsource-variable/dm-sans/index.css";
+import "@fontsource-variable/dm-sans/wght-italic.css";
 import "./globals.css";
 
 export const metadata = { title: "Draftspace" };

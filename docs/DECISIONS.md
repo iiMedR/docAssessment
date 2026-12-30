@@ -1,6 +1,6 @@
 # Architectural decisions
 
-- Keep one Next.js App Router application and one PostgreSQL database. Introduce service and authorization modules when the first use cases exist. The placeholder page needs neither a database connection nor an API.
+- Keep one Next.js App Router application and one PostgreSQL database. Route handlers call server modules for persistence and authorization.
 - Use UUIDs for identity and unique email addresses for repeatable demo seeding. User deletion is restricted while documents are owned to prevent accidental data loss.
 - Keep ownership on Document. A DocumentShare pairs a recipient with a document and defaults to VIEWER. Its composite primary key prevents conflicting roles. Removing either endpoint removes its grants. Index recipient lookups and owner lists ordered by update time.
 - Store Tiptap JSON in JSONB so marks and document structure survive edits. The default is an empty paragraph. Validate against the editor schema when implementing writes.
@@ -24,3 +24,11 @@
 
 - Use https://draftspace-mu.vercel.app as the reviewer URL. This production alias passed anonymous access checks. The team-specific alias redirected, so there was no need to weaken preview protection.
 - The dedicated Neon Free project runs PostgreSQL 17 in aws-us-east-1. The Vercel Hobby project uses only the pooled DATABASE_URL and a separate randomly generated SESSION_SECRET in production. Both are sensitive. The direct URL stayed in the migration process environment. Deployment exclusions cover local environment files, provider state and generated output.
+
+## Frontend milestone
+
+- Server pages resolve the signed session on entry to / and /documents/[id]. The UI calls the existing HTTP endpoints. No account is stored in browser storage. A request can include the expected account email to reject stale tabs when another tab changes the cookie. This check can only refuse a request. The signed session determines the actor.
+- List responses include the owner's name. List and detail queries use the same role calculation and return only the current user's access. The server still checks permission on each operation.
+- Tiptap StarterKit disables links, blockquotes, strike, code, code blocks and horizontal rules to match the server allowlist. Disabling automatic trailing nodes preserves the loaded document structure. Use native dialogs for keyboard focus and Escape handling, Lucide for controls and locally served DM Sans for typography.
+- Debounce title and content changes together for 650 ms. Keep a local revision counter and serialize writes. Only acknowledge the sent revision, then send a newer snapshot if needed. No response replaces the editor buffer. Back navigation and account changes flush pending writes first. A failed write keeps the draft and blocks these actions. The browser receives a beforeunload warning while changes are unacknowledged.
+- Concurrent sessions use last-write-wins snapshots. Reopening fetches the persisted content and current permissions. Local counters coordinate one tab only. They are not a server-side version history.

@@ -49,3 +49,15 @@ After the user completed browser authorization, the CLI confirmed Neon Free and 
 The Vercel CLI deployed c63c80e2af4b5ede400c08428086d0e39a5c41fc from main to https://draftspace-mu.vercel.app. Vercel reported READY and the matching commit SHA. The project API showed both required variable names as sensitive and production-only. The team-specific alias returned HTTP 302. The public production alias passed the smoke script without Vercel credentials. The home page and demo users returned 200, the three expected accounts matched, the anonymous session returned 401, and demo sign-in, session retrieval, document listing and sign-out all returned 200. The direct deployment succeeded independently of the GitHub app connection.
 
 At the time of the production smoke test, vercel git connect still returned HTTP 400 and requested installation of the Vercel GitHub integration. Direct Git pushes were successful. Automatic deployment on push was not verified at this point.
+
+## Milestone 3
+
+Codex inspected Next.js guidance, routes, authorization, the Tiptap allowlist and documentation. It added owner names to document lists and the caller's role to detail responses, keeping the schema intact. The interface uses the session API and existing persistence services.
+
+During Chromium tests the browser released a create response before cleanup could read it. Tests now capture the returned ID before forwarding the real response. Codex removed three unchanged local test documents left by the interrupted run. The initial dashboard also showed buttons before it could accept input. Creation and import now wait for document loading. Tests wait for the list and scope alerts to avoid the Next.js route announcer. The font import was corrected against the installed stylesheets.
+
+Codex inspected screenshots at 1280 by 720 and 390 by 844 for the account picker, workspace, editor and sharing dialog. The editor keeps save status and navigation visible while scrolling. Tests check horizontal overflow, browser exceptions and console errors apart from HTTP resource failures expected during denial and failure scenarios.
+
+- npm test passed three Vitest tests.
+- npm run test:e2e passed ten Playwright tests on local PostgreSQL, four API tests and six UI tests. Coverage includes persisted formatting, mobile import, sharing and revocation, failed saves and exit warnings, delayed requests and session recovery.
+- npm run typecheck and npm run build passed. The Vercel project had no Git link, so the authenticated CLI is the release path.

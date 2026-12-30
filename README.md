@@ -1,6 +1,16 @@
 # Draftspace
 
-A collaborative document editor in development. The backend supports demo sessions, documents, text imports and sharing. The home page remains a placeholder.
+Draftspace is a shared document editor built with Next.js, Tiptap and PostgreSQL. [Open the public demo](https://draftspace-mu.vercel.app).
+
+## Try the editor
+
+1. Choose a demo account. Everyone can use all three accounts, so only enter disposable sample content.
+2. Choose **New document** or **Import .txt**. Imports accept one UTF-8 text file up to 1 MiB. Blank lines become empty paragraphs and HTML remains literal text.
+3. Rename the document, enter text and format it with headings, lists, bold, italic or underline. Undo and redo apply to editor content.
+4. Wait for **Saved** before reloading. The app waits 650 ms after a change, then sends one save at a time. If saving fails, keep the tab open and choose **Retry save**. If the session expires, the recovery button reselects the original demo account before retrying.
+5. Choose **Share** to grant access. Use the account menu to switch to the recipient and check **Shared with me**. Viewers can read. Editors can also rename and edit. Only the owner can change roles or revoke access.
+
+Changes made in separate sessions use **last write wins**. There is no live synchronization, merging or version history. Reopen the document to see another person's edits or updated access. Unsaved edits live in the current tab. Browser exit prompts cannot protect against a tab crash or forced shutdown.
 
 ## Local setup
 
@@ -32,10 +42,10 @@ Use JSON for writes except imports. Retain the response cookie across requests. 
 | GET /api/demo-users | Public demo names and emails |
 | POST /api/session | Select or switch using `{"email":"maya@example.test"}` |
 | GET or DELETE /api/session | Current user or sign out |
-| GET /api/documents | Accessible summaries with OWNER, EDITOR or VIEWER access |
+| GET /api/documents | Accessible summaries with owner.name and OWNER, EDITOR or VIEWER access |
 | POST /api/documents | Empty document, optional `{"title":"Notes"}` |
 | POST /api/documents/import | Multipart field `file`, one UTF-8 .txt up to 1 MiB and 25,000 lines |
-| GET /api/documents/:id | Read document including Tiptap JSON |
+| GET /api/documents/:id | Read document including Tiptap JSON and the caller's access role |
 | PATCH /api/documents/:id | Owner or editor updates title, content or both |
 | GET /api/documents/:id/recipients | Owner discovers other seeded accounts |
 | GET or POST /api/documents/:id/shares | Owner lists grants or creates one with `{"userId":"recipient-uuid","role":"VIEWER"}` |
@@ -56,7 +66,7 @@ npm run build
 npm start
 ```
 
-Playwright starts its own development server on port 3100. Use the seeded local database and the same .env for the server and tests. Tests delete their own documents after each case. Stop other Next.js development processes for this project first. The build generates the Prisma client and compiles Next.js.
+Playwright starts its own development server on port 3100. Use the seeded local database and the same .env for the server and tests. Tests delete their own documents after each case. Stop other Next.js development processes for this project first. Set CAPTURE_UI=1 when running the suite to save desktop and mobile Chromium screenshots in test-results. The build generates the Prisma client and compiles Next.js.
 
 ## Vercel and hosted PostgreSQL
 
