@@ -64,4 +64,8 @@ Import the repository as a Next.js project with Node 24 and use `npm run build`.
 
 Run `npm ci` and `npm run db:deploy` in a trusted release job before deploying. Keep preview and production databases separate. Seed only dedicated demo environments after client generation. Never expose database URLs through NEXT_PUBLIC variables.
 
+For the assessment, use a dedicated free Neon project. Use the direct URL only for migration and seeding. Set the pooled DATABASE_URL and a new independent SESSION_SECRET as sensitive production variables on Vercel. Link the existing iiMedR/docAssessment repository with main as the production branch. Leave preview environments separate. The production domain must allow public access for reviewers.
+
+Run `node scripts/verify-deployment.mjs https://YOUR-PROJECT.vercel.app` against the real production alias. The check uses no Vercel login or bypass token. It verifies the landing page, expected demo users, anonymous session rejection, sign-in, session cookie flags, authenticated document listing and sign-out. It creates no documents. To test a local production build, run `npm start` and use `http://127.0.0.1:3000` instead.
+
 See [decisions](docs/DECISIONS.md) and the [AI workflow](docs/AI-WORKFLOW.md).

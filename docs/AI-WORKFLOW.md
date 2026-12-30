@@ -35,3 +35,11 @@ Final checks passed on the local development database.
 - npm run typecheck and npm run build passed. Next.js emitted eight dynamic API paths.
 
 No hosted database or deployment was tested.
+
+## Deployment preparation
+
+Codex checked 40 Git-visible files against the local environment values and common credential patterns, checked ignore rules, committed Milestone 2 as d10cdf5e292ee76613d1549867213d02fb8c1211 and pushed main without force. Git ls-remote returned the same SHA. The GitHub connector confirmed the existing repository is public. The Drive connector created the requested assessment folder and confirmed it contained zero items.
+
+The Neon CLI rejected the stored session with invalid_grant. A browser sign-in retry timed out after 60 seconds. The Vercel CLI reported logged out and the Vercel plugin was not connected. No cloud project, migration, seed or deployment was verified at this stage.
+
+Codex expanded credential ignore rules and ran scripts/verify-deployment.mjs against the local Next.js production build at 127.0.0.1:3186 with the local PostgreSQL database. The home page and demo user list returned 200, the three email addresses matched, and a missing session returned 401. Login, authenticated session retrieval, document listing and logout returned 200. Cookie flags and expiry on sign-out passed. These results apply only to the local server.

@@ -15,3 +15,9 @@
 - Resolve the seeded user on every authenticated request. Apply ownership or grant predicates directly to reads and updates so writes require current editor access. Hide inaccessible documents with 404. Return 403 for a known document when a grant lacks the required privilege. Ownership is immutable through the API. Owner checks guard recipient discovery and all grant operations. The database primary key handles concurrent duplicate grants.
 - Validate a bounded subset of StarterKit JSON for paragraphs, headings, hard breaks, ordered and bullet lists, bold, italic and underline. Extend the allowlist alongside future toolbar changes. Reject unsupported attributes and marks. Decode imports strictly as UTF-8 and preserve empty lines as paragraphs. Bound upload bytes, generated JSON size, line count and tree depth to control memory use.
 - Generate a CommonJS Prisma client to support Playwright database assertions in this project. No schema migration or additional dependency was required.
+
+## Deployment preparation
+
+- Retain the existing public iiMedR/docAssessment repository and main branch. Use ordinary fast-forward pushes. Keep provider state, local credentials and environment files out of version control. Only the placeholder .env.example belongs in the repository.
+- Keep cloud provisioning separate from application startup. Require a verified free Neon organization and Vercel Hobby scope before creating resources. The intended setup uses a direct Neon connection for migration and seed operations, a pooled connection at runtime and an independent production session secret.
+- Check reviewer access with an unauthenticated HTTP client that rejects redirects before testing the demo login. The smoke script keeps cookies in memory and prints only request paths, status codes and check summaries.

@@ -8,6 +8,13 @@ test-results/
 playwright-report/
 coverage/
 .vercel/
+.neon/
+.neon
+.npmrc
+*.key
+*.p12
+*.pfx
+credentials.json
 *.log
 *.pem
 /src/generated/prisma/
